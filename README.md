@@ -1,4 +1,28 @@
-# React + Vite
+# Lira Odonto
+
+## Como rodar o front
+
+Pré-requisito: Node.js instalado.
+
+```bash
+npm install
+```
+
+```bash
+npm run dev
+```
+
+O Vite sobe o servidor de desenvolvimento em http://localhost:5173.
+
+### Outros scripts
+
+- `npm run build`: gera o build de produção em `dist/`
+- `npm run preview`: serve o build de produção localmente
+- `npm run lint`: roda o ESLint
+
+---
+
+## Sobre o template (React + Vite)
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 

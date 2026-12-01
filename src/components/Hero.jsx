@@ -60,7 +60,7 @@ function Hero() {
         className="
           relative
           z-20
-          w-[65%]
+          w-[58%]
           pt-[50px]
           pl-[16px]
           sm:w-[55%]
@@ -68,32 +68,46 @@ function Hero() {
           md:pt-[64px]
           lg:w-[42%]
           lg:pl-[80px]
-          lg:pt-[110px]
+          lg:pt-[60px]
         "
       >
         <h1
           className="
             font-['IBM_Plex_Serif']
-            text-[25px]
+            text-[18px]
             font-normal
-            leading-[29px]
+            leading-[22px]
             tracking-[0.02em]
             text-[#1E2D30]
-            sm:text-[28px]
-            sm:leading-[32px]
-            md:text-[32px]
-            md:leading-[36px]
-            lg:text-[52px]
-            lg:leading-[58px]
-            lg:tracking-[0.05em]
+            sm:text-[22px]
+            sm:leading-[27px]
+            md:text-[26px]
+            md:leading-[31px]
+            lg:text-[38px]
+            lg:leading-[44px]
+            lg:tracking-[0.03em]
           "
         >
-          Seu sorriso
-          <br />
-          merece o
-          <br />
-          <span className="text-[#3E6D70]">
-            melhor cuidado
+          Volte a sorrir e mastigar com segurança com{" "}
+          <span className="text-[#3E6D70]">dentes fixos.</span>
+          <span
+            className="
+              mt-[6px]
+              block
+              text-[12px]
+              leading-[15px]
+              tracking-[0.02em]
+              sm:text-[15px]
+              sm:leading-[19px]
+              md:text-[18px]
+              md:leading-[23px]
+              lg:mt-[14px]
+              lg:text-[22px]
+              lg:leading-[28px]
+              lg:tracking-[0.03em]
+            "
+          >
+            Implantes dentários e prótese protocolo em João Pessoa.
           </span>
         </h1>
 
@@ -122,8 +136,8 @@ function Hero() {
             lg:tracking-[0.04em]
           "
         >
-          Tratamentos odontológicos humanizados, tecnologia avançada e
-          especialistas qualificados para transformar sorrisos e vidas.
+          Para você que falta um ou mais dentes, está pode ser a solução para
+          seu tratamento!
         </p>
       </div>
 

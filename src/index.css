@@ -1,1 +1,40 @@
 @import "tailwindcss";
+
+/* Carrossel de antes e depois */
+@keyframes case-in-next {
+  from { opacity: 0; transform: translateX(36px) scale(0.98); filter: blur(6px); }
+  to   { opacity: 1; transform: translateX(0) scale(1); filter: blur(0); }
+}
+@keyframes case-in-prev {
+  from { opacity: 0; transform: translateX(-36px) scale(0.98); filter: blur(6px); }
+  to   { opacity: 1; transform: translateX(0) scale(1); filter: blur(0); }
+}
+@keyframes case-zoom {
+  from { transform: scale(1.08); }
+  to   { transform: scale(1); }
+}
+@keyframes case-label {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.case-slide {
+  animation: var(--case-anim) 650ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--case-delay, 0ms);
+}
+.case-slide img {
+  animation: case-zoom 1400ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--case-delay, 0ms);
+}
+.case-label {
+  animation: case-label 500ms ease-out both;
+  animation-delay: calc(var(--case-delay, 0ms) + 300ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .case-slide,
+  .case-slide img,
+  .case-label {
+    animation: none;
+  }
+}
