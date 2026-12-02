@@ -132,17 +132,17 @@ function FullViewModal({ beforeImg, afterImg, onClose }) {
 
       <div
         onClick={(e) => e.stopPropagation()}
-        className="grid max-h-full w-full max-w-[900px] grid-cols-2 gap-[8px] lg:gap-[20px]"
+        className="grid w-full max-w-[min(900px,calc(80vh*9/8+20px))] grid-cols-2 gap-[8px] lg:gap-[20px]"
       >
         {[
           { src: beforeImg, label: "Antes" },
           { src: afterImg, label: "Depois" },
         ].map(({ src, label }) => (
-          <figure key={label} className="relative overflow-hidden rounded-[10px] lg:rounded-[16px]">
+          <figure key={label} className="relative aspect-[9/16] overflow-hidden rounded-[10px] lg:rounded-[16px]">
             <img
               src={src}
               alt={label}
-              className="max-h-[80vh] w-full select-none object-contain"
+              className="h-full w-full select-none object-cover"
               draggable={false}
             />
             <figcaption className="absolute left-[6px] top-[6px] rounded-full bg-white/85 px-[8px] py-[2px] font-['IBM_Plex_Sans'] text-[9px] font-medium uppercase tracking-[0.12em] text-[#066165] lg:left-[14px] lg:top-[14px] lg:px-[14px] lg:py-[5px] lg:text-[12px]">
