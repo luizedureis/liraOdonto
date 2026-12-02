@@ -1,4 +1,5 @@
 import { Image as ImageIcon } from "lucide-react";
+import { Link } from "react-router-dom";
 
 import { useReveal } from "../hooks/useReveal";
 import proteseProtocolo from "../assets/proteseProtocolo.png";
@@ -11,6 +12,7 @@ const treatments = [
     title: "Prótese Protocolo",
     description:
       "Dentes fixos para quem perdeu vários dentes ou todos os dentes da arcada superior.",
+    href: "/protese-protocolo",
   },
   {
     image: implanteUnitario,
@@ -26,7 +28,7 @@ const treatments = [
   },
 ];
 
-function TreatmentCard({ image, title, description }) {
+function TreatmentCard({ image, title, description, href }) {
   const reveal = useReveal();
 
   return (
@@ -51,13 +53,13 @@ function TreatmentCard({ image, title, description }) {
           {description}
         </p>
 
-        <a
-          href="#"
+        <Link
+          to={href ?? "#"}
           className="mt-auto flex items-center justify-end gap-[7px] pt-[10px] font-['IBM_Plex_Sans'] text-[12px] font-semibold text-[#066165] lg:pt-[16px] lg:text-[14px]"
         >
           saiba mais
           <span aria-hidden="true">→</span>
-        </a>
+        </Link>
       </div>
     </div>
   );

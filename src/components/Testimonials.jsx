@@ -225,7 +225,7 @@ function Testimonials() {
     else if (delta >= SWIPE_THRESHOLD) prev();
   };
 
-  const active = testimonials[current];
+  const active = testimonials[current] ?? testimonials[0];
 
   return (
     <section
