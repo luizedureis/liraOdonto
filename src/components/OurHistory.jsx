@@ -9,21 +9,25 @@ import acolhimento from "../assets/historia/acolhimento.jpg";
 import userIcon from "../assets/historia/user.png";
 import calendarIcon from "../assets/historia/calendar.png";
 import starIcon from "../assets/historia/star.png";
-import carr1 from "../assets/historia/carr1.jpeg";
-import carr2 from "../assets/historia/carr2.jpeg";
-import carr3 from "../assets/historia/carr3.jpeg";
 
-// position: enquadramento do object-cover (fotos verticais focam na parte de cima)
-const slides = [
-  // { src: faxada, position: "50% 50%" },
-  // { src: interior, position: "50% 50%" },
-  // { src: interior2, position: "50% 50%" },
-  // { src: carr1, position: "50% 45%" },
-  // { src: atendimento, position: "50% 35%" },
-  // { src: acolhimento, position: "50% 25%" },
-  { src: carr2, position: "50% 45%" },
-  { src: carr3, position: "30% 45%" },
-];
+// Fotos do carrossel: basta colocar a imagem em src/assets/carrossel/
+// (jpg, jpeg, png ou webp). A ordem segue o nome do arquivo (carr2, carr3, carr10...).
+const carouselFiles = import.meta.glob("../assets/carrossel/*.{jpg,jpeg,png,webp,JPG,JPEG,PNG,WEBP}", {
+  eager: true,
+  import: "default",
+});
+
+// Opcional: enquadramento do object-cover por arquivo (padrão "50% 45%")
+const positions = {
+  "carr3.jpeg": "30% 45%",
+};
+
+const slides = Object.entries(carouselFiles)
+  .sort(([a], [b]) => a.localeCompare(b, undefined, { numeric: true }))
+  .map(([path, src]) => {
+    const name = path.split("/").pop();
+    return { src, position: positions[name] ?? "50% 45%" };
+  });
 
 const stats = [
   { icon: userIcon, value: "5000+", label: "Sorrisos transformados" },

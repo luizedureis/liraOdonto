@@ -31,7 +31,16 @@
   animation-delay: calc(var(--case-delay, 0ms) + 300ms);
 }
 
+@keyframes case-modal {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+.case-modal {
+  animation: case-modal 250ms ease-out both;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .case-modal,
   .case-slide,
   .case-slide img,
   .case-label {

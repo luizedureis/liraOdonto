@@ -1,5 +1,5 @@
 import { CalendarDays, User } from "lucide-react";
-import dentista from "../assets/andreia.png";
+import dentista from "../assets/capa.jpg";
 
 function Hero() {
   return (
@@ -21,20 +21,22 @@ function Hero() {
       <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
         <img
           src={dentista}
-          alt="Dentista"
+          alt="Prótese dentária"
+          style={{
+            WebkitMaskImage: "linear-gradient(to right, transparent 0%, rgba(0,0,0,0.35) 18%, rgba(0,0,0,0.85) 35%, black 48%)",
+            maskImage: "linear-gradient(to right, transparent 0%, rgba(0,0,0,0.35) 18%, rgba(0,0,0,0.85) 35%, black 48%)",
+          }}
           className="
             absolute
-            bottom-0
-            right-[-28%]
+            inset-y-0
+            right-0
             h-full
-            w-auto
-            max-w-none
-            object-contain
-            object-right-bottom
-
-            sm:right-[-15%]
-            md:right-[-5%]
-            lg:right-0
+            w-[80%]
+            object-cover
+            object-center
+            sm:w-[70%]
+            md:w-[62%]
+            lg:w-[58%]
           "
         />
 

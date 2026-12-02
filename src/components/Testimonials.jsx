@@ -1,44 +1,51 @@
 import { useEffect, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, Image as ImageIcon } from "lucide-react";
+import { createPortal } from "react-dom";
+import { ChevronLeft, ChevronRight, Expand, Image as ImageIcon, X } from "lucide-react";
 
 import { useReveal } from "../hooks/useReveal";
-import antes2 from "../assets/sorrisos/antes2.png";
-import depois2 from "../assets/sorrisos/depois2.png";
-import antes3 from "../assets/sorrisos/antes3.png";
-import depois3 from "../assets/sorrisos/depois3.png";
-import antes4 from "../assets/sorrisos/antes4.png";
-import depois4 from "../assets/sorrisos/depois4.png";
 
-const testimonials = [
-  {
-    beforeImg: antes2,
-    afterImg: depois2,
-    treatment: "Implante dentário",
+// Casos de antes e depois: basta colocar os pares em src/assets/sorrisos/
+// com o mesmo número no nome — ex.: antes6.jpeg + depois6.jpeg (jpg, jpeg, png ou webp).
+// A ordem segue o número.
+const smileFiles = import.meta.glob("../assets/sorrisos/*.{jpg,jpeg,png,webp,JPG,JPEG,PNG,WEBP}", {
+  eager: true,
+  import: "default",
+});
+
+// Opcional: ajustes por número do caso
+// - treatment: nome do tratamento (padrão "Implante dentário")
+// - position: onde focar a foto no quadro, "horizontal vertical" (padrão "50% 50%").
+//   Para fotos de rosto inteiro, use algo como "50% 72%" para centralizar no sorriso.
+// - fullView: true mostra o botão "Ver rosto completo", que abre a foto inteira
+const caseOptions = {
+  6: { position: "50% 72%", fullView: true },
+};
+
+const cases = {};
+for (const [path, src] of Object.entries(smileFiles)) {
+  const match = path.match(/(antes|depois)(\d+)\.\w+$/i);
+  if (!match) continue;
+  const [, kind, num] = match;
+  cases[num] ??= {};
+  cases[num][kind.toLowerCase() === "antes" ? "beforeImg" : "afterImg"] = src;
+}
+
+const testimonials = Object.keys(cases)
+  .sort((a, b) => Number(a) - Number(b))
+  .filter((num) => cases[num].beforeImg && cases[num].afterImg)
+  .map((num) => ({
+    ...cases[num],
+    position: caseOptions[num]?.position ?? "50% 50%",
+    fullView: caseOptions[num]?.fullView ?? false,
+    treatment: caseOptions[num]?.treatment ?? "Implante dentário",
     treatmentNote: null,
     quote: null,
     author: null,
-  },
-  {
-    beforeImg: antes3,
-    afterImg: depois3,
-    treatment: "Implante dentário",
-    treatmentNote: null,
-    quote: null,
-    author: null,
-  },
-  {
-    beforeImg: antes4,
-    afterImg: depois4,
-    treatment: "Implante dentário",
-    treatmentNote: null,
-    quote: null,
-    author: null,
-  }
-];
+  }));
 
 const SWIPE_THRESHOLD = 40;
 
-function PhotoBox({ src, label, direction, delay }) {
+function PhotoBox({ src, label, direction, delay, position }) {
   const style = {
     "--case-anim": direction === "prev" ? "case-in-prev" : "case-in-next",
     "--case-delay": `${delay}ms`,
@@ -50,7 +57,13 @@ function PhotoBox({ src, label, direction, delay }) {
       className="case-slide relative aspect-[2/1] w-full overflow-hidden rounded-[10px] bg-[#DCE8EA] lg:aspect-[16/10] lg:rounded-[16px]"
     >
       {src ? (
-        <img src={src} alt={label} draggable={false} className="h-full w-full select-none object-cover" />
+        <img
+          src={src}
+          alt={label}
+          draggable={false}
+          style={{ objectPosition: position }}
+          className="h-full w-full select-none object-cover"
+        />
       ) : (
         <div className="flex h-full w-full items-center justify-center">
           <ImageIcon className="h-[22px] w-[22px] text-[#066165]/40" />
@@ -85,6 +98,61 @@ function PhotoBox({ src, label, direction, delay }) {
         {label}
       </span>
     </div>
+  );
+}
+
+function FullViewModal({ beforeImg, afterImg, onClose }) {
+  useEffect(() => {
+    const onKey = (e) => e.key === "Escape" && onClose();
+    const { overflow } = document.body.style;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = overflow;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [onClose]);
+
+  return createPortal(
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Antes e depois completo"
+      onClick={onClose}
+      className="case-modal fixed inset-0 z-[100] flex items-center justify-center bg-[#0B2426]/85 p-4 backdrop-blur-sm lg:p-10"
+    >
+      <button
+        type="button"
+        onClick={onClose}
+        aria-label="Fechar"
+        className="absolute right-3 top-3 flex h-[36px] w-[36px] items-center justify-center rounded-full bg-white/90 text-[#066165] transition hover:bg-white lg:right-6 lg:top-6 lg:h-[44px] lg:w-[44px]"
+      >
+        <X className="h-[18px] w-[18px] lg:h-[22px] lg:w-[22px]" />
+      </button>
+
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="grid max-h-full w-full max-w-[900px] grid-cols-2 gap-[8px] lg:gap-[20px]"
+      >
+        {[
+          { src: beforeImg, label: "Antes" },
+          { src: afterImg, label: "Depois" },
+        ].map(({ src, label }) => (
+          <figure key={label} className="relative overflow-hidden rounded-[10px] lg:rounded-[16px]">
+            <img
+              src={src}
+              alt={label}
+              className="max-h-[80vh] w-full select-none object-contain"
+              draggable={false}
+            />
+            <figcaption className="absolute left-[6px] top-[6px] rounded-full bg-white/85 px-[8px] py-[2px] font-['IBM_Plex_Sans'] text-[9px] font-medium uppercase tracking-[0.12em] text-[#066165] lg:left-[14px] lg:top-[14px] lg:px-[14px] lg:py-[5px] lg:text-[12px]">
+              {label}
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>,
+    document.body
   );
 }
 
@@ -123,6 +191,7 @@ function NavButton({ onClick, label, children }) {
 function Testimonials() {
   const [current, setCurrent] = useState(0);
   const [direction, setDirection] = useState("next");
+  const [fullViewOpen, setFullViewOpen] = useState(false);
   const reveal = useReveal();
   const touchStartX = useRef(null);
 
@@ -195,9 +264,44 @@ function Testimonials() {
           onTouchEnd={handleTouchEnd}
           className="grid touch-pan-y grid-cols-2 gap-[10px] lg:gap-[24px]"
         >
-          <PhotoBox src={active.beforeImg} label="Antes" direction={direction} delay={0} />
-          <PhotoBox src={active.afterImg} label="Depois" direction={direction} delay={90} />
+          <PhotoBox src={active.beforeImg} label="Antes" direction={direction} delay={0} position={active.position} />
+          <PhotoBox src={active.afterImg} label="Depois" direction={direction} delay={90} position={active.position} />
         </div>
+
+        {active.fullView && (
+          <div className="mt-[10px] flex justify-center lg:mt-[18px]">
+            <button
+              type="button"
+              onClick={() => setFullViewOpen(true)}
+              className="
+                inline-flex
+                items-center
+                gap-[6px]
+                rounded-full
+                border
+                border-[#066165]/30
+                px-[12px]
+                py-[5px]
+                font-['IBM_Plex_Sans']
+                text-[11px]
+                font-medium
+                text-[#066165]
+                transition-all
+                duration-300
+                hover:border-[#066165]
+                hover:bg-[#066165]
+                hover:text-white
+                lg:gap-[8px]
+                lg:px-[18px]
+                lg:py-[8px]
+                lg:text-[14px]
+              "
+            >
+              <Expand className="h-[12px] w-[12px] lg:h-[16px] lg:w-[16px]" />
+              Ver rosto completo
+            </button>
+          </div>
+        )}
 
         <div className="mt-[14px] flex items-center justify-between lg:mt-[32px]">
           <NavButton onClick={prev} label="Depoimento anterior">
@@ -226,6 +330,14 @@ function Testimonials() {
           </NavButton>
         </div>
       </div>
+
+      {fullViewOpen && (
+        <FullViewModal
+          beforeImg={active.beforeImg}
+          afterImg={active.afterImg}
+          onClose={() => setFullViewOpen(false)}
+        />
+      )}
     </section>
   );
 }
