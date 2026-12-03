@@ -2,7 +2,9 @@
 
 ## Como rodar o front
 
-Pré-requisito: Node.js instalado.
+Pré-requisito: **Node.js 20.19+ ou 22.12+** (o Vite 8 não roda em versões mais antigas). Confira com `node -v`.
+
+Na raiz do projeto (onde está o `package.json`):
 
 ```bash
 npm install
@@ -13,6 +15,36 @@ npm run dev
 ```
 
 O Vite sobe o servidor de desenvolvimento em http://localhost:5173.
+
+### Se o `npm install` não funcionar
+
+**1. PowerShell bloqueando o npm** (erro tipo *"a execução de scripts foi desabilitada neste sistema"* / *"running scripts is disabled"*):
+
+Rode uma vez, no PowerShell:
+
+```powershell
+Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+```
+
+Ou use `npm.cmd` no lugar de `npm` (ex.: `npm.cmd install`, `npm.cmd run dev`), ou rode pelo Prompt de Comando (cmd) / Git Bash.
+
+**2. Node desatualizado** (erros de `engine`, `Unsupported engine`, ou o Vite não sobe): instale a versão LTS em https://nodejs.org e abra um terminal novo.
+
+**3. `node_modules` quebrado ou erro de permissão (`EPERM`, `EBUSY`)**: feche o VS Code/servidor que esteja rodando e reinstale do zero:
+
+```powershell
+Remove-Item -Recurse -Force node_modules
+npm cache clean --force
+npm ci
+```
+
+(`npm ci` instala exatamente as versões do `package-lock.json`.)
+
+**4. Erro de conflito de dependências (`ERESOLVE`)**:
+
+```bash
+npm install --legacy-peer-deps
+```
 
 ### Outros scripts
 

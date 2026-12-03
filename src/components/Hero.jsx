@@ -34,6 +34,9 @@ function Hero() {
             w-[80%]
             object-cover
             object-center
+            translate-x-[14%]
+            sm:translate-x-[10%]
+            md:translate-x-0
             sm:w-[70%]
             md:w-[62%]
             lg:w-[58%]
