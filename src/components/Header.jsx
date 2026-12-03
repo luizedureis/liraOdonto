@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Menu } from "lucide-react";
+import { Link } from "react-router-dom";
 import logo from "../assets/logoBranca.png";
 import MobileMenu from "./MobileMenu";
 import { navLinks } from "../data/navLinks";
@@ -16,11 +17,17 @@ function Header() {
 
   return (
     <header className="w-full h-[50px] lg:h-[84px] bg-[#F5F5F5] flex items-center justify-between px-6 lg:px-[64px]">
-      <img
-        src={logo}
-        alt="Lira Odontologia"
-        className="w-[130px] lg:w-[170px] h-auto"
-      />
+      <Link
+        to="/"
+        aria-label="Ir para o início"
+        onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+      >
+        <img
+          src={logo}
+          alt="Lira Odontologia"
+          className="w-[130px] lg:w-[170px] h-auto"
+        />
+      </Link>
 
       <nav className="hidden lg:flex lg:items-center lg:gap-[28px]">
         {navLinks.map((link) => (

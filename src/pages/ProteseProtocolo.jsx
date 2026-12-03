@@ -477,7 +477,7 @@ function ProteseProtocolo() {
                 <img
                   key={src}
                   src={src}
-                  alt={`Paciente com prótese protocolo ${i + 1}`}
+                  alt={`Prótese protocolo feita na Lira Odontologia ${i + 1}`}
                   className="aspect-square w-full rounded-[16px] object-cover"
                 />
               ))
