@@ -4,10 +4,20 @@ import { ChevronLeft, ChevronRight, Expand, Image as ImageIcon, X } from "lucide
 
 import { useReveal } from "../hooks/useReveal";
 
-// Casos de antes e depois: basta colocar os pares em src/assets/sorrisos/
-// com o mesmo número no nome — ex.: antes6.jpeg + depois6.jpeg (jpg, jpeg, png ou webp).
+// Casos de antes e depois (jpg, jpeg, png ou webp), pareados pelo número no nome.
 // A ordem segue o número.
+//
+// - src/assets/sorrisos/antes8.png + depois8.png
+//     Fotos do sorriso, já recortadas do jeito que você quiser. Aparecem no carrossel.
+// - src/assets/sorrisos/rosto-inteiro/antes8.png + depois8.png  (opcional)
+//     Fotos do rosto inteiro. Se existirem, aparece o botão "Ver rosto completo".
+//     Se o caso só tiver as fotos de rosto inteiro, o carrossel usa elas mesmo,
+//     centralizando pelo "position" abaixo.
 const smileFiles = import.meta.glob("../assets/sorrisos/*.{jpg,jpeg,png,webp,JPG,JPEG,PNG,WEBP}", {
+  eager: true,
+  import: "default",
+});
+const fullFaceFiles = import.meta.glob("../assets/sorrisos/rosto-inteiro/*.{jpg,jpeg,png,webp,JPG,JPEG,PNG,WEBP}", {
   eager: true,
   import: "default",
 });
@@ -15,28 +25,46 @@ const smileFiles = import.meta.glob("../assets/sorrisos/*.{jpg,jpeg,png,webp,JPG
 // Opcional: ajustes por número do caso
 // - treatment: nome do tratamento (padrão "Implante dentário")
 // - position: onde focar a foto no quadro, "horizontal vertical" (padrão "50% 50%").
-//   Para fotos de rosto inteiro, use algo como "50% 72%" para centralizar no sorriso.
-// - fullView: true mostra o botão "Ver rosto completo", que abre a foto inteira
+//   Útil quando a foto não foi recortada. Para ajustar cada foto separadamente,
+//   use { before: "50% 60%", after: "50% 80%" }.
 const caseOptions = {
-  6: { position: "50% 72%", fullView: true },
+  6: { position: "50% 72%" },
+  8: { position: { before: "50% 67%", after: "50% 95%" } },
 };
 
-const cases = {};
-for (const [path, src] of Object.entries(smileFiles)) {
-  const match = path.match(/(antes|depois)(\d+)\.\w+$/i);
-  if (!match) continue;
-  const [, kind, num] = match;
-  cases[num] ??= {};
-  cases[num][kind.toLowerCase() === "antes" ? "beforeImg" : "afterImg"] = src;
+function groupByCase(files) {
+  const grouped = {};
+  for (const [path, src] of Object.entries(files)) {
+    const match = path.match(/(antes|depois)(\d+)\.\w+$/i);
+    if (!match) continue;
+    const [, kind, num] = match;
+    grouped[num] ??= {};
+    grouped[num][kind.toLowerCase() === "antes" ? "before" : "after"] = src;
+  }
+  return grouped;
 }
 
-const testimonials = Object.keys(cases)
+const smiles = groupByCase(smileFiles);
+const fullFaces = groupByCase(fullFaceFiles);
+
+const testimonials = [...new Set([...Object.keys(smiles), ...Object.keys(fullFaces)])]
   .sort((a, b) => Number(a) - Number(b))
-  .filter((num) => cases[num].beforeImg && cases[num].afterImg)
-  .map((num) => ({
-    ...cases[num],
-    position: caseOptions[num]?.position ?? "50% 50%",
-    fullView: caseOptions[num]?.fullView ?? false,
+  .map((num) => {
+    const face = fullFaces[num]?.before && fullFaces[num]?.after ? fullFaces[num] : null;
+    return {
+      num,
+      beforeImg: smiles[num]?.before ?? face?.before,
+      afterImg: smiles[num]?.after ?? face?.after,
+      fullBeforeImg: face?.before,
+      fullAfterImg: face?.after,
+    };
+  })
+  .filter((c) => c.beforeImg && c.afterImg)
+  .map(({ num, ...images }) => ({
+    ...images,
+    beforePosition: caseOptions[num]?.position?.before ?? caseOptions[num]?.position ?? "50% 50%",
+    afterPosition: caseOptions[num]?.position?.after ?? caseOptions[num]?.position ?? "50% 50%",
+    fullView: Boolean(images.fullBeforeImg),
     treatment: caseOptions[num]?.treatment ?? "Implante dentário",
     treatmentNote: null,
     quote: null,
@@ -132,17 +160,18 @@ function FullViewModal({ beforeImg, afterImg, onClose }) {
 
       <div
         onClick={(e) => e.stopPropagation()}
-        className="grid w-full max-w-[min(900px,calc(80vh*9/8+20px))] grid-cols-2 gap-[8px] lg:gap-[20px]"
+        className="grid w-full max-w-[1100px] grid-cols-2 items-center gap-[8px] lg:gap-[20px]"
       >
         {[
           { src: beforeImg, label: "Antes" },
           { src: afterImg, label: "Depois" },
         ].map(({ src, label }) => (
-          <figure key={label} className="relative aspect-[9/16] overflow-hidden rounded-[10px] lg:rounded-[16px]">
+          // Mostra a foto inteira na proporção original, sem zoom
+          <figure key={label} className="relative justify-self-center overflow-hidden rounded-[10px] lg:rounded-[16px]">
             <img
               src={src}
               alt={label}
-              className="h-full w-full select-none object-cover"
+              className="block h-auto max-h-[85vh] w-auto max-w-full select-none"
               draggable={false}
             />
             <figcaption className="absolute left-[6px] top-[6px] rounded-full bg-white/85 px-[8px] py-[2px] font-['IBM_Plex_Sans'] text-[9px] font-medium uppercase tracking-[0.12em] text-[#066165] lg:left-[14px] lg:top-[14px] lg:px-[14px] lg:py-[5px] lg:text-[12px]">
@@ -264,8 +293,8 @@ function Testimonials() {
           onTouchEnd={handleTouchEnd}
           className="grid touch-pan-y grid-cols-2 gap-[10px] lg:gap-[24px]"
         >
-          <PhotoBox src={active.beforeImg} label="Antes" direction={direction} delay={0} position={active.position} />
-          <PhotoBox src={active.afterImg} label="Depois" direction={direction} delay={90} position={active.position} />
+          <PhotoBox src={active.beforeImg} label="Antes" direction={direction} delay={0} position={active.beforePosition} />
+          <PhotoBox src={active.afterImg} label="Depois" direction={direction} delay={90} position={active.afterPosition} />
         </div>
 
         {active.fullView && (
@@ -333,8 +362,8 @@ function Testimonials() {
 
       {fullViewOpen && (
         <FullViewModal
-          beforeImg={active.beforeImg}
-          afterImg={active.afterImg}
+          beforeImg={active.fullBeforeImg}
+          afterImg={active.fullAfterImg}
           onClose={() => setFullViewOpen(false)}
         />
       )}
